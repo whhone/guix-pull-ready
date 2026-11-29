@@ -543,6 +543,45 @@ func TestFaviconEndpoint(t *testing.T) {
 	}
 }
 
+func TestRobotsTxtEndpoint(t *testing.T) {
+	srv := setupTestServer(t)
+
+	req := httptest.NewRequest(http.MethodGet, "/robots.txt", nil)
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /robots.txt status = %d, want 200", rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); ct != "text/plain; charset=utf-8" {
+		t.Fatalf("GET /robots.txt Content-Type = %q, want text/plain; charset=utf-8", ct)
+	}
+	if cc := rec.Header().Get("Cache-Control"); !strings.Contains(cc, "max-age=") {
+		t.Fatalf("GET /robots.txt Cache-Control = %q, want max-age header", cc)
+	}
+	want := "User-agent: *\nAllow: /$\nDisallow: /\n"
+	if rec.Body.String() != want {
+		t.Fatalf("GET /robots.txt body = %q, want %q", rec.Body.String(), want)
+	}
+
+	req = httptest.NewRequest(http.MethodHead, "/robots.txt", nil)
+	rec = httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("HEAD /robots.txt status = %d, want 200", rec.Code)
+	}
+	if rec.Body.Len() != 0 {
+		t.Fatalf("HEAD /robots.txt body = %q, want empty", rec.Body.String())
+	}
+
+	req = httptest.NewRequest(http.MethodPost, "/robots.txt", nil)
+	rec = httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("POST /robots.txt status = %d, want 405", rec.Code)
+	}
+}
+
 func TestDashboardUnavailablePackagesAndFailedBadges(t *testing.T) {
 	st, err := store.Open(":memory:", "https://ci.guix.gnu.org", []string{"x86_64-linux"})
 	if err != nil {

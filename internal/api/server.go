@@ -54,6 +54,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("/", s.handleIndex)
 	s.mux.HandleFunc("/favicon.ico", s.handleFavicon)
+	s.mux.HandleFunc("/robots.txt", s.handleRobotsTxt)
 	s.mux.HandleFunc("/channels.scm", s.handleChannelsSCM)
 	s.mux.HandleFunc("/packages/", s.handlePackageStatus)
 	s.mux.HandleFunc("/substitutes/", s.handleSubstitutes)
@@ -61,6 +62,9 @@ func (s *Server) registerRoutes() {
 
 //go:embed static/favicon.svg
 var faviconSVG []byte
+
+//go:embed static/robots.txt
+var robotsTxt []byte
 
 // handleFavicon serves the SVG favicon with long-lived caching.
 func (s *Server) handleFavicon(w http.ResponseWriter, r *http.Request) {
@@ -72,6 +76,20 @@ func (s *Server) handleFavicon(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "public, max-age=604800, immutable")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(faviconSVG)
+}
+
+// handleRobotsTxt serves robots.txt allowing only the root page ("/") to be crawled.
+func (s *Server) handleRobotsTxt(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.WriteHeader(http.StatusOK)
+	if r.Method == http.MethodGet {
+		_, _ = w.Write(robotsTxt)
+	}
 }
 
 // handleChannelsSCM returns a ready-to-use Guix channels.scm snippet with evaluation metadata comments.
