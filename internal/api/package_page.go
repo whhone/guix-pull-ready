@@ -43,27 +43,27 @@ type packageEvalRow struct {
 }
 
 type packagePageState struct {
-	BaseURL            string
-	ServerURL          string
-	NonguixServerURL   string
-	ActiveSystem       string
-	Systems            []string
-	RequireNonguix     bool
-	LastSyncedAt       time.Time
-	RawSpec            string
-	BaseName           string
-	VersionFilter      string
-	TrackedInGuix      bool
-	TrackedInNonguix   bool
-	PrimaryChannel     string
-	LatestWholeReady   *packageEvalRow
-	LatestPkgReady     *packageEvalRow
-	Evaluations        []packageEvalRow
-	SucceededCount     int
-	FailedCount        int
-	PendingCount       int
-	StuckCount         int
-	MissingCount       int
+	BaseURL          string
+	ServerURL        string
+	NonguixServerURL string
+	ActiveSystem     string
+	Systems          []string
+	RequireNonguix   bool
+	LastSyncedAt     time.Time
+	RawSpec          string
+	BaseName         string
+	VersionFilter    string
+	TrackedInGuix    bool
+	TrackedInNonguix bool
+	PrimaryChannel   string
+	LatestWholeReady *packageEvalRow
+	LatestPkgReady   *packageEvalRow
+	Evaluations      []packageEvalRow
+	SucceededCount   int
+	FailedCount      int
+	PendingCount     int
+	StuckCount       int
+	MissingCount     int
 }
 
 func selectSystemsAndActive(snap *store.Snapshot, reqSystem string) ([]string, string) {

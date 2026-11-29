@@ -808,7 +808,3 @@ func TestPollerStuckBuildLifecycle(t *testing.T) {
 		t.Fatalf("expected ath9k-htc-ar7010-firmware to be StatusSucceeded, got %v (ok=%v)", stPkg, ok)
 	}
 }
-
-
-
-
