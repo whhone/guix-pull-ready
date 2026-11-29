@@ -47,8 +47,8 @@ type evaluationPageState struct {
 	PairedGuixPendingJobs int
 	PairedGuixFailedJobs  int
 	IsLatestReady         bool
-	AllItems              []unavailablePackageItem
-	DetailedItems         []unavailablePackageItem
+	AllItems              []packageItem
+	DetailedItems         []packageItem
 	SingleSucceeded       []string
 	AvailableCount        int
 	UnavailableCount      int
@@ -286,16 +286,16 @@ func buildGuixPullEvaluationPageState(st *evaluationPageState, snap *store.Snaps
 				st.TotalJobs = 1
 				if mData.PullReady {
 					st.SucceededJobs = 1
-					item := unavailablePackageItem{Name: "guix", Channel: "guix", Status: "succeeded"}
-					st.AllItems = []unavailablePackageItem{item}
+					item := packageItem{Name: "guix", Channel: "guix", Status: "succeeded"}
+					st.AllItems = []packageItem{item}
 					st.SingleSucceeded = []string{"guix"}
 					st.AvailableCount = 1
 				} else {
 					st.PendingJobs = 1
 					st.PullPendingJobs = 1
-					item := unavailablePackageItem{Name: "guix", Channel: "guix", Status: "scheduled"}
-					st.AllItems = []unavailablePackageItem{item}
-					st.DetailedItems = []unavailablePackageItem{item}
+					item := packageItem{Name: "guix", Channel: "guix", Status: "scheduled"}
+					st.AllItems = []packageItem{item}
+					st.DetailedItems = []packageItem{item}
 					st.UnavailableCount = 1
 				}
 				break
@@ -335,7 +335,7 @@ func buildGuixPullEvaluationPageState(st *evaluationPageState, snap *store.Snaps
 	st.NonguixEval = chSum
 }
 
-func accumulateEvalPackageCounts(st *evaluationPageState, items []unavailablePackageItem) {
+func accumulateEvalPackageCounts(st *evaluationPageState, items []packageItem) {
 	for _, it := range items {
 		if len(it.Builds) > 0 {
 			for _, b := range it.Builds {
@@ -645,9 +645,9 @@ func renderPullJobsetCardBody(b *strings.Builder, st evaluationPageState) {
 func renderEvaluationPackagesPanel(st evaluationPageState) string {
 	detailed := st.DetailedItems
 	if detailed == nil {
-		detailed = []unavailablePackageItem{}
+		detailed = []packageItem{}
 	}
-	payload := unavailableModePayload{
+	payload := packageModePayload{
 		Available:        true,
 		ServerURL:        st.ServerURL,
 		NonguixURL:       st.NonguixServerURL,
@@ -810,7 +810,7 @@ func renderEvaluationPackagesPanel(st evaluationPageState) string {
 	)
 }
 
-func renderEvaluationPackageRowHTML(payload unavailableModePayload, item unavailablePackageItem, ch string, pkgURL string) string {
+func renderEvaluationPackageRowHTML(payload packageModePayload, item packageItem, ch string, pkgURL string) string {
 	escName := html.EscapeString(item.Name)
 	escCh := html.EscapeString(ch)
 	if len(item.Builds) > 1 {
@@ -829,7 +829,7 @@ func renderEvaluationPackageRowHTML(payload unavailableModePayload, item unavail
 			}
 			fmt.Fprintf(&statusParts, `<div style="display:inline-flex;align-items:center;gap:0.35rem;">%s%s</div>`,
 				verPrefix, renderStatusBadgeHTML(b.Status))
-			bItem := unavailablePackageItem{
+			bItem := packageItem{
 				Name:    item.Name,
 				Channel: ch,
 				Status:  b.Status,
@@ -855,7 +855,7 @@ func renderEvaluationPackageRowHTML(payload unavailableModePayload, item unavail
 		pkgURL, escName, escCh, statusCell, html.EscapeString(inspectURL), inspectLabel)
 }
 
-func buildPackageInspectLinkServer(payload unavailableModePayload, item unavailablePackageItem) (string, string) {
+func buildPackageInspectLinkServer(payload packageModePayload, item packageItem) (string, string) {
 	if item.BuildID > 0 {
 		serverURL := payload.ServerURL
 		if serverURL == "" {

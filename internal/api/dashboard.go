@@ -20,42 +20,37 @@ var dashboardCSS string
 //go:embed static/dashboard.js
 var dashboardJS string
 
-// unavailablePackageBuild describes a single build of a multi-build package in an evaluation.
-type unavailablePackageBuild struct {
+// packageBuild describes a single build of a multi-build package in an evaluation.
+type packageBuild struct {
 	Version string `json:"version,omitempty"`
 	Status  string `json:"status"`
 	BuildID int64  `json:"build_id,omitempty"`
 }
 
-// unavailablePackageItem describes a package and its build status(es) in an evaluation.
-type unavailablePackageItem struct {
-	Name    string                    `json:"name"`
-	Channel string                    `json:"channel"`
-	Status  string                    `json:"status"`
-	BuildID int64                     `json:"build_id,omitempty"`
-	Builds  []unavailablePackageBuild `json:"builds,omitempty"`
+// packageItem describes a package and its build status(es) in an evaluation.
+type packageItem struct {
+	Name    string         `json:"name"`
+	Channel string         `json:"channel"`
+	Status  string         `json:"status"`
+	BuildID int64          `json:"build_id,omitempty"`
+	Builds  []packageBuild `json:"builds,omitempty"`
 }
 
-type unavailableModePayload struct {
-	Available        bool                     `json:"available"`
-	Spec             string                   `json:"spec,omitempty"`
-	Commit           string                   `json:"commit,omitempty"`
-	EvaluationID     int64                    `json:"evaluation_id,omitempty"`
-	NonguixCommit    string                   `json:"nonguix_commit,omitempty"`
-	NonguixEvalID    int64                    `json:"nonguix_eval_id,omitempty"`
-	ServerURL        string                   `json:"server_url"`
-	NonguixURL       string                   `json:"nonguix_url,omitempty"`
-	System           string                   `json:"system"`
-	AvailableCount   int                      `json:"available_count"`
-	UnavailableCount int                      `json:"unavailable_count"`
-	Items            []unavailablePackageItem `json:"items"`
-	Succeeded        []string                 `json:"succeeded,omitempty"`
-	NonguixSucceeded []string                 `json:"nonguix_succeeded,omitempty"`
-}
-
-type unavailableDashboardPayload struct {
-	Guix    unavailableModePayload `json:"guix"`
-	Nonguix unavailableModePayload `json:"nonguix"`
+type packageModePayload struct {
+	Available        bool          `json:"available"`
+	Spec             string        `json:"spec,omitempty"`
+	Commit           string        `json:"commit,omitempty"`
+	EvaluationID     int64         `json:"evaluation_id,omitempty"`
+	NonguixCommit    string        `json:"nonguix_commit,omitempty"`
+	NonguixEvalID    int64         `json:"nonguix_eval_id,omitempty"`
+	ServerURL        string        `json:"server_url"`
+	NonguixURL       string        `json:"nonguix_url,omitempty"`
+	System           string        `json:"system"`
+	AvailableCount   int           `json:"available_count"`
+	UnavailableCount int           `json:"unavailable_count"`
+	Items            []packageItem `json:"items"`
+	Succeeded        []string      `json:"succeeded,omitempty"`
+	NonguixSucceeded []string      `json:"nonguix_succeeded,omitempty"`
 }
 
 // channelEvalSummary holds the evaluation and pending build state for an additional channel
@@ -251,7 +246,7 @@ func buildSystemOverview(snap *store.Snapshot, sys string, limit int) systemOver
 //   - allItems: every package (succeeded and unavailable) sorted by name
 //   - detailedItems: non-succeeded packages + multi-version succeeded packages (with BuildID)
 //   - singleSucceeded: sorted names of single-version succeeded packages (for compact JSON encoding)
-func collectEvaluationPackages(snap *store.Snapshot, channel string, evalID int64, sys string) (allItems []unavailablePackageItem, detailedItems []unavailablePackageItem, singleSucceeded []string) {
+func collectEvaluationPackages(snap *store.Snapshot, channel string, evalID int64, sys string) (allItems []packageItem, detailedItems []packageItem, singleSucceeded []string) {
 	if snap == nil || evalID <= 0 {
 		return nil, nil, nil
 	}
@@ -279,7 +274,7 @@ func collectEvaluationPackages(snap *store.Snapshot, channel string, evalID int6
 	}
 
 	snap.ForEachSingleJob(data, func(base string, st cuirass.JobStatus) {
-		item := unavailablePackageItem{
+		item := packageItem{
 			Name:    base,
 			Channel: displayChannel,
 			Status:  st.String(),
@@ -310,15 +305,15 @@ func collectEvaluationPackages(snap *store.Snapshot, channel string, evalID int6
 			}
 			return sortedJobs[i].BuildID > sortedJobs[j].BuildID
 		})
-		builds := make([]unavailablePackageBuild, 0, len(sortedJobs))
+		builds := make([]packageBuild, 0, len(sortedJobs))
 		for _, job := range sortedJobs {
-			builds = append(builds, unavailablePackageBuild{
+			builds = append(builds, packageBuild{
 				Version: job.Version,
 				Status:  job.Status.String(),
 				BuildID: job.BuildID,
 			})
 		}
-		item := unavailablePackageItem{
+		item := packageItem{
 			Name:    base,
 			Channel: displayChannel,
 			Status:  sortedJobs[0].Status.String(),
@@ -331,7 +326,7 @@ func collectEvaluationPackages(snap *store.Snapshot, channel string, evalID int6
 
 	if len(allItems) > 0 {
 		snap.ForEachMissingTrackedPackage(channel, sys, data, func(base string) {
-			item := unavailablePackageItem{
+			item := packageItem{
 				Name:    base,
 				Channel: displayChannel,
 				Status:  "not-built",
@@ -347,7 +342,7 @@ func collectEvaluationPackages(snap *store.Snapshot, channel string, evalID int6
 	return allItems, detailedItems, singleSucceeded
 }
 
-func sortUnavailablePackages(items []unavailablePackageItem) {
+func sortUnavailablePackages(items []packageItem) {
 	sort.Slice(items, func(i, j int) bool {
 		if items[i].Name != items[j].Name {
 			return items[i].Name < items[j].Name
@@ -581,7 +576,7 @@ func renderStatusBadgeHTML(status string) string {
 	}
 }
 
-func buildCuirassSearchURLServer(payload unavailableModePayload, item unavailablePackageItem) string {
+func buildCuirassSearchURLServer(payload packageModePayload, item packageItem) string {
 	basePkg := item.Name
 	if atIdx := strings.IndexByte(basePkg, '@'); atIdx > 0 {
 		basePkg = basePkg[:atIdx]
