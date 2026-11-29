@@ -44,6 +44,10 @@ func NewServer(st *store.Store, logger *slog.Logger, p *poller.Poller) *Server {
 	return s
 }
 
+// Ensure *Server implements http.Handler at compile time.
+var _ http.Handler = (*Server)(nil)
+
+// ServeHTTP implements http.Handler.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
