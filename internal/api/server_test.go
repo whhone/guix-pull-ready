@@ -1,6 +1,7 @@
 package api
 
 import (
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -63,7 +64,7 @@ func setupTestServer(t *testing.T) *Server {
 	})
 
 	_ = st.Save()
-	return NewServer(st, nil, nil)
+	return NewServer(st, slog.Default(), nil)
 }
 
 func TestChannelsSCMWholeEvalAndPackageMode(t *testing.T) {
@@ -297,7 +298,7 @@ func TestDashboardDropdownConsistentWithConfiguredSystems(t *testing.T) {
 	})
 	_ = st.Save()
 
-	srv := NewServer(st, nil, nil)
+	srv := NewServer(st, slog.Default(), nil)
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	rec := httptest.NewRecorder()
 	srv.ServeHTTP(rec, req)
@@ -356,7 +357,7 @@ func TestRequirePullAlwaysEnforced(t *testing.T) {
 	})
 
 	_ = st.Save()
-	srv := NewServer(st, nil, nil)
+	srv := NewServer(st, slog.Default(), nil)
 
 	// 1. Whole-eval mode: Eval 801 is skipped because pull is not ready, and Eval 800 is selected
 	req := httptest.NewRequest(http.MethodGet, "/channels.scm", nil)
@@ -440,7 +441,7 @@ func TestAdditionalChannelsNonguixAPI(t *testing.T) {
 	})
 
 	_ = st.Save()
-	srv := NewServer(st, nil, nil)
+	srv := NewServer(st, slog.Default(), nil)
 
 	// 1. GET /channels.scm?additional_channels=nonguix (whole-eval mode -> picks Guix 699 + Nonguix 54)
 	req := httptest.NewRequest(http.MethodGet, "/channels.scm?additional_channels=nonguix", nil)
@@ -634,7 +635,7 @@ func TestDashboardUnavailablePackagesAndFailedBadges(t *testing.T) {
 	})
 
 	_ = st.Save()
-	srv := NewServer(st, nil, nil)
+	srv := NewServer(st, slog.Default(), nil)
 
 	// 1. Default dashboard (Guix mode): no eval-packages-panel on /, evaluation links point to /substitutes/<server>/evaluations/<id>
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
@@ -821,7 +822,7 @@ func TestPackageStatusPage(t *testing.T) {
 	})
 
 	_ = st.Save()
-	srv := NewServer(st, nil, nil)
+	srv := NewServer(st, slog.Default(), nil)
 
 	// 1. GET /packages/github-cli -> shows Failed (dependency) in Latest Ready (#699) and Newest Ready in #698
 	req := httptest.NewRequest(http.MethodGet, "/packages/github-cli", nil)
@@ -917,7 +918,7 @@ func TestStuckBuildDashboardAndDetailPages(t *testing.T) {
 	})
 	_ = st.Save()
 
-	srv := NewServer(st, nil, nil)
+	srv := NewServer(st, slog.Default(), nil)
 
 	// 1. Main dashboard ("/") marks eval #800 as Ready / Latest Ready and hides Stuck badge in the main table.
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
@@ -1011,7 +1012,7 @@ func TestGuixJobsetEvaluationPageAndLinks(t *testing.T) {
 	})
 	_ = st.Save()
 
-	srv := NewServer(st, nil, nil)
+	srv := NewServer(st, slog.Default(), nil)
 
 	// 1. Main dashboard ("/") links guix/guix evaluations to /substitutes/ci.guix.gnu.org/evaluations/<id> rather than upstream /eval/<id>.
 	req := httptest.NewRequest(http.MethodGet, "/", nil)

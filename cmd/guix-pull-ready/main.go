@@ -85,7 +85,7 @@ func main() {
 		Logger:              logger,
 	})
 
-	apiSrv := api.NewServer(st, bgPoller, logger)
+	apiSrv := api.NewServer(st, logger, bgPoller)
 	httpSrv := &http.Server{
 		Addr:              *listenAddr,
 		Handler:           apiSrv,

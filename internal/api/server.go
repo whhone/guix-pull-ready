@@ -18,23 +18,27 @@ import (
 )
 
 // Server exposes the HTTP API for querying ready Guix commits.
+//
+// Instances should be created via NewServer; store, logger, and mux are always
+// non-nil, while poller is optional (may be nil when lazy version resolution is
+// disabled).
 type Server struct {
-	store  *store.Store
-	poller *poller.Poller
-	logger *slog.Logger
-	mux    *http.ServeMux
+	store  *store.Store   // non-nil
+	logger *slog.Logger   // non-nil
+	mux    *http.ServeMux // non-nil
+	poller *poller.Poller // may be nil
 }
 
 // NewServer constructs an HTTP API server backed by the given Store and Poller.
-func NewServer(st *store.Store, p *poller.Poller, logger *slog.Logger) *Server {
-	if logger == nil {
-		logger = slog.Default()
-	}
+//
+// st and logger must be non-nil. p may be nil to disable on-demand package
+// version resolution.
+func NewServer(st *store.Store, logger *slog.Logger, p *poller.Poller) *Server {
 	s := &Server{
 		store:  st,
-		poller: p,
 		logger: logger,
 		mux:    http.NewServeMux(),
+		poller: p,
 	}
 	s.registerRoutes()
 	return s
