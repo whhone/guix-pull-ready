@@ -369,7 +369,7 @@ func renderHTMLEvaluationPage(st evaluationPageState) string {
 	fmt.Fprintf(&b, `<div style="margin-bottom:0.85rem;font-size:0.88rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
 		<a href="/%s">&larr; Back to Dashboard</a>
 		<form onsubmit="return jumpToPackage(this)" style="display:inline-flex;align-items:center;gap:0.4rem;">
-			<input type="search" name="pkg" class="unavailable-search mono" style="min-width:210px;padding:0.28rem 0.55rem;font-size:0.82rem;" placeholder="Inspect package (e.g. emacs)..." aria-label="Inspect a package">
+			<input type="search" name="pkg" class="pkg-search mono" style="min-width:210px;padding:0.28rem 0.55rem;font-size:0.82rem;" placeholder="Inspect package (e.g. emacs)..." aria-label="Inspect a package">
 			<button type="submit" class="btn" style="padding:0.28rem 0.65rem;font-size:0.8rem;">View</button>
 		</form>
 	</div>`, querySuffix)
@@ -449,17 +449,17 @@ func renderEvaluationOverviewPanel(st evaluationPageState) string {
 	}
 	if st.PendingJobs == 0 {
 		if st.Jobset == "guix/guix" && !st.PullReady && st.FailedJobs > 0 {
-			fmt.Fprintf(&badges, `<a href="%s" onclick="return setUnavailableStatusFilter(event, 'failed')" class="badge badge-danger">%d Failed</a>`, failedURL, st.FailedJobs)
+			fmt.Fprintf(&badges, `<a href="%s" onclick="return setEvalStatusFilter(event, 'failed')" class="badge badge-danger">%d Failed</a>`, failedURL, st.FailedJobs)
 		} else {
-			fmt.Fprintf(&badges, `<a href="%s" onclick="return setUnavailableStatusFilter(event, 'succeeded')" class="badge badge-ok">Ready</a>`, succeededURL)
+			fmt.Fprintf(&badges, `<a href="%s" onclick="return setEvalStatusFilter(event, 'succeeded')" class="badge badge-ok">Ready</a>`, succeededURL)
 		}
 	} else {
-		fmt.Fprintf(&badges, `<a href="%s" onclick="return setUnavailableStatusFilter(event, 'pending')" class="badge badge-warn">%d Pending</a>`, pendingURL, st.PendingJobs)
+		fmt.Fprintf(&badges, `<a href="%s" onclick="return setEvalStatusFilter(event, 'pending')" class="badge badge-warn">%d Pending</a>`, pendingURL, st.PendingJobs)
 	}
 	var stuckBreakdownBadge string
 	if st.StuckJobs > 0 {
 		stuckURL := html.EscapeString(evaluationHrefWithStatus(st.ActiveServerURL, st.EvalID, st.ActiveSystem, "stuck"))
-		stuckBadge := fmt.Sprintf(`<a href="%s" onclick="return setUnavailableStatusFilter(event, 'stuck')" class="badge badge-warn">%d Stuck</a>`, stuckURL, st.StuckJobs)
+		stuckBadge := fmt.Sprintf(`<a href="%s" onclick="return setEvalStatusFilter(event, 'stuck')" class="badge badge-warn">%d Stuck</a>`, stuckURL, st.StuckJobs)
 		badges.WriteString(stuckBadge)
 		stuckBreakdownBadge = "\n\t\t\t" + stuckBadge
 	}
@@ -502,10 +502,10 @@ func renderEvaluationOverviewPanel(st evaluationPageState) string {
 		b.WriteString(`<div class="pkg-summary-card">`)
 		b.WriteString(`<div class="pkg-summary-label">nonguix/nonguix Job Breakdown</div>`)
 		fmt.Fprintf(&b, `<div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-			<a href="%s" onclick="return setUnavailableStatusFilter(event, 'succeeded')" class="badge badge-ok">%d Succeeded</a>
-			<a href="%s" onclick="return setUnavailableStatusFilter(event, 'failed')" class="badge badge-danger">%d Failed</a>
-			<a href="%s" onclick="return setUnavailableStatusFilter(event, 'pending')" class="badge badge-warn">%d Pending</a>%s
-			<a href="%s" onclick="return setUnavailableStatusFilter(event, 'not-built')" class="badge badge-muted">%d Not built</a>
+			<a href="%s" onclick="return setEvalStatusFilter(event, 'succeeded')" class="badge badge-ok">%d Succeeded</a>
+			<a href="%s" onclick="return setEvalStatusFilter(event, 'failed')" class="badge badge-danger">%d Failed</a>
+			<a href="%s" onclick="return setEvalStatusFilter(event, 'pending')" class="badge badge-warn">%d Pending</a>%s
+			<a href="%s" onclick="return setEvalStatusFilter(event, 'not-built')" class="badge badge-muted">%d Not built</a>
 		</div>
 		<div style="margin-top:0.35rem;font-size:0.8rem;color:var(--muted);">Total jobs in evaluation: %d</div>`,
 			succeededURL, st.SucceededJobs, failedURL, st.FailedJobs, pendingURL, st.PendingJobs, stuckBreakdownBadge, notBuiltURL, st.NotBuiltCount, st.TotalJobs)
@@ -546,10 +546,10 @@ func renderEvaluationOverviewPanel(st evaluationPageState) string {
 		b.WriteString(`<div class="pkg-summary-card">`)
 		fmt.Fprintf(&b, `<div class="pkg-summary-label">%s</div>`, breakdownLabel)
 		fmt.Fprintf(&b, `<div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-			<a href="%s" onclick="return setUnavailableStatusFilter(event, 'succeeded')" class="badge badge-ok">%d Succeeded</a>
-			<a href="%s" onclick="return setUnavailableStatusFilter(event, 'failed')" class="badge badge-danger">%d Failed</a>
-			<a href="%s" onclick="return setUnavailableStatusFilter(event, 'pending')" class="badge badge-warn">%d Pending</a>%s
-			<a href="%s" onclick="return setUnavailableStatusFilter(event, 'not-built')" class="badge badge-muted">%d Not built</a>
+			<a href="%s" onclick="return setEvalStatusFilter(event, 'succeeded')" class="badge badge-ok">%d Succeeded</a>
+			<a href="%s" onclick="return setEvalStatusFilter(event, 'failed')" class="badge badge-danger">%d Failed</a>
+			<a href="%s" onclick="return setEvalStatusFilter(event, 'pending')" class="badge badge-warn">%d Pending</a>%s
+			<a href="%s" onclick="return setEvalStatusFilter(event, 'not-built')" class="badge badge-muted">%d Not built</a>
 		</div>
 		<div style="margin-top:0.35rem;font-size:0.8rem;color:var(--muted);">Total jobs in evaluation: %d</div>`,
 			succeededURL, st.SucceededJobs, failedURL, st.FailedJobs, pendingURL, st.PendingJobs, stuckBreakdownBadge, notBuiltURL, st.NotBuiltCount, st.TotalJobs)
@@ -727,21 +727,21 @@ func renderEvaluationPackagesPanel(st evaluationPageState) string {
 	}
 
 	return fmt.Sprintf(`
-	<div id="unavailable-panel" class="panel">
+	<div id="eval-packages-panel" class="panel">
 		<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.55rem;margin-bottom:0.5rem;">
 			<div style="display:inline-flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
 				<h2 style="margin:0;">Packages in Evaluation</h2>
-				<a id="eval-available-badge" href="%s" onclick="return setUnavailableStatusFilter(event, 'succeeded')" class="badge badge-ok">%s</a>
-				<a id="unavailable-total-badge" href="%s" onclick="return setUnavailableStatusFilter(event, 'unavailable')" class="%s">%s</a>
-				<span id="unavailable-eval-meta" class="mono" style="font-size:0.8rem;color:var(--muted);">%s</span>
+				<a id="eval-available-badge" href="%s" onclick="return setEvalStatusFilter(event, 'succeeded')" class="badge badge-ok">%s</a>
+				<a id="eval-unavailable-badge" href="%s" onclick="return setEvalStatusFilter(event, 'unavailable')" class="%s">%s</a>
+				<span id="eval-packages-meta" class="mono" style="font-size:0.8rem;color:var(--muted);">%s</span>
 			</div>
 		</div>
 		<p class="sub" style="margin-bottom:0.65rem;">
 			Showing all tracked <code>%s</code> packages in evaluation <code>#%d</code> on <code>%s</code> (both available substitutes and unavailable/pending builds). Click any package name to view its 40-evaluation history.
 		</p>
-		<div class="unavailable-controls">
-			<input type="search" id="unavailable-search" class="unavailable-search mono" placeholder="Search package or comma-separated list (e.g. github-cli, emacs)..." aria-label="Search packages in evaluation" oninput="filterUnavailablePackages()">
-			<select id="unavailable-status-filter" class="unavailable-filter" aria-label="Filter by package status" onchange="filterUnavailablePackages()">
+		<div class="pkg-controls">
+			<input type="search" id="eval-pkg-search" class="pkg-search mono" placeholder="Search package or comma-separated list (e.g. github-cli, emacs)..." aria-label="Search packages in evaluation" oninput="filterEvalPackages()">
+			<select id="eval-status-filter" class="pkg-filter" aria-label="Filter by package status" onchange="filterEvalPackages()">
 				<option value="">All packages</option>
 				<option value="succeeded">Available (succeeded)</option>
 				<option value="unavailable">All unavailable</option>
@@ -753,7 +753,7 @@ func renderEvaluationPackagesPanel(st evaluationPageState) string {
 				<option value="not-built">Not built</option>
 				<option value="canceled-other">Canceled / Other</option>
 			</select>
-			<span id="unavailable-match-count" style="font-size:0.8rem;color:var(--muted);">%s</span>
+			<span id="eval-match-count" style="font-size:0.8rem;color:var(--muted);">%s</span>
 		</div>
 		<div id="eval-table-wrap" class="table-wrap" style="max-height:520px;overflow-y:auto;">
 			<table>
@@ -765,13 +765,13 @@ func renderEvaluationPackagesPanel(st evaluationPageState) string {
 						<th>Inspect on Cuirass</th>
 					</tr>
 				</thead>
-				<tbody id="unavailable-tbody">%s</tbody>
+				<tbody id="eval-pkg-tbody">%s</tbody>
 			</table>
 		</div>
 		<div id="eval-pagination-wrap" class="eval-pagination"%s>
 			<div class="eval-pagination-left">
 				<span id="eval-page-range" class="mono" style="font-size:0.8rem;color:var(--muted);">%s</span>
-				<select id="eval-page-size" class="unavailable-filter" style="padding:0.25rem 0.5rem;font-size:0.8rem;" aria-label="Rows per page" onchange="changeEvalPageSize(this.value)">
+				<select id="eval-page-size" class="pkg-filter" style="padding:0.25rem 0.5rem;font-size:0.8rem;" aria-label="Rows per page" onchange="changeEvalPageSize(this.value)">
 					<option value="100" selected>100 / page</option>
 					<option value="250">250 / page</option>
 					<option value="500">500 / page</option>
@@ -785,7 +785,7 @@ func renderEvaluationPackagesPanel(st evaluationPageState) string {
 				<button type="button" id="eval-page-last" class="btn eval-page-btn" onclick="goToEvalLastPage()"%s title="Last page">Last &raquo;</button>
 			</div>
 		</div>
-		<script id="unavailable-pkgs-data" type="application/json">%s</script>
+		<script id="eval-pkgs-data" type="application/json">%s</script>
 	</div>
 `,
 		availURL,

@@ -636,7 +636,7 @@ func TestDashboardUnavailablePackagesAndFailedBadges(t *testing.T) {
 	_ = st.Save()
 	srv := NewServer(st, nil, nil)
 
-	// 1. Default dashboard (Guix mode): no unavailable-panel on /, evaluation links point to /substitutes/<server>/evaluations/<id>
+	// 1. Default dashboard (Guix mode): no eval-packages-panel on /, evaluation links point to /substitutes/<server>/evaluations/<id>
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	rec := httptest.NewRecorder()
 	srv.ServeHTTP(rec, req)
@@ -645,9 +645,9 @@ func TestDashboardUnavailablePackagesAndFailedBadges(t *testing.T) {
 	}
 	body := rec.Body.String()
 	for _, unwanted := range []string{
-		`id="unavailable-panel"`,
+		`id="eval-packages-panel"`,
 		`Unavailable Packages in Latest Ready Commit`,
-		`<script id="unavailable-pkgs-data" type="application/json">`,
+		`<script id="eval-pkgs-data" type="application/json">`,
 	} {
 		if strings.Contains(body, unwanted) {
 			t.Fatalf("GET / should not contain %q", unwanted)
@@ -682,14 +682,14 @@ func TestDashboardUnavailablePackagesAndFailedBadges(t *testing.T) {
 		`<span class="badge badge-muted mono">ci.guix.gnu.org</span>`,
 		`Cuirass #699 &rarr;`,
 		`Packages in Evaluation`,
-		`<a href="/substitutes/ci.guix.gnu.org/evaluations/699?status=succeeded" onclick="return setUnavailableStatusFilter(event, 'succeeded')" class="badge badge-ok">3 Succeeded</a>`,
-		`<a href="/substitutes/ci.guix.gnu.org/evaluations/699?status=failed" onclick="return setUnavailableStatusFilter(event, 'failed')" class="badge badge-danger">3 Failed</a>`,
-		`<a href="/substitutes/ci.guix.gnu.org/evaluations/699?status=pending" onclick="return setUnavailableStatusFilter(event, 'pending')" class="badge badge-warn">0 Pending</a>`,
-		`<a href="/substitutes/ci.guix.gnu.org/evaluations/699?status=not-built" onclick="return setUnavailableStatusFilter(event, 'not-built')" class="badge badge-muted">1 Not built</a>`,
-		`<a id="eval-available-badge" href="/substitutes/ci.guix.gnu.org/evaluations/699?status=succeeded" onclick="return setUnavailableStatusFilter(event, 'succeeded')" class="badge badge-ok">3 available</a>`,
-		`<a id="unavailable-total-badge" href="/substitutes/ci.guix.gnu.org/evaluations/699?status=unavailable" onclick="return setUnavailableStatusFilter(event, 'unavailable')" class="badge badge-danger">4 unavailable</a>`,
+		`<a href="/substitutes/ci.guix.gnu.org/evaluations/699?status=succeeded" onclick="return setEvalStatusFilter(event, 'succeeded')" class="badge badge-ok">3 Succeeded</a>`,
+		`<a href="/substitutes/ci.guix.gnu.org/evaluations/699?status=failed" onclick="return setEvalStatusFilter(event, 'failed')" class="badge badge-danger">3 Failed</a>`,
+		`<a href="/substitutes/ci.guix.gnu.org/evaluations/699?status=pending" onclick="return setEvalStatusFilter(event, 'pending')" class="badge badge-warn">0 Pending</a>`,
+		`<a href="/substitutes/ci.guix.gnu.org/evaluations/699?status=not-built" onclick="return setEvalStatusFilter(event, 'not-built')" class="badge badge-muted">1 Not built</a>`,
+		`<a id="eval-available-badge" href="/substitutes/ci.guix.gnu.org/evaluations/699?status=succeeded" onclick="return setEvalStatusFilter(event, 'succeeded')" class="badge badge-ok">3 available</a>`,
+		`<a id="eval-unavailable-badge" href="/substitutes/ci.guix.gnu.org/evaluations/699?status=unavailable" onclick="return setEvalStatusFilter(event, 'unavailable')" class="badge badge-danger">4 unavailable</a>`,
 		`Total: 7 packages (3 available, 4 unavailable)`,
-		`<span id="unavailable-eval-meta" class="mono" style="font-size:0.8rem;color:var(--muted);">guix #699 (ffff6666ee)</span>`,
+		`<span id="eval-packages-meta" class="mono" style="font-size:0.8rem;color:var(--muted);">guix #699 (ffff6666ee)</span>`,
 		`<a href="/substitutes/cuirass.nonguix.org/evaluations/54" class="mono" title="nonguix commit ng54111122"><strong>#54</strong></a>`,
 		`<a href="/packages/emacs">emacs</a>`,
 		`<a href="/packages/libreoffice">libreoffice</a>`,
@@ -708,7 +708,7 @@ func TestDashboardUnavailablePackagesAndFailedBadges(t *testing.T) {
 		`id="eval-pagination-wrap"`,
 		`Showing 1-6 of 6`,
 		`id="eval-page-input"`,
-		`<script id="unavailable-pkgs-data" type="application/json">`,
+		`<script id="eval-pkgs-data" type="application/json">`,
 		`"succeeded":["emacs","libreoffice"]`,
 	} {
 		if !strings.Contains(evalBody, want) {
@@ -728,12 +728,12 @@ func TestDashboardUnavailablePackagesAndFailedBadges(t *testing.T) {
 		`Evaluation #54`,
 		`<span class="badge badge-muted mono">cuirass.nonguix.org</span>`,
 		`https://cuirass.nonguix.org/eval/54`,
-		`<a href="/substitutes/cuirass.nonguix.org/evaluations/54?status=succeeded" onclick="return setUnavailableStatusFilter(event, 'succeeded')" class="badge badge-ok">1 Succeeded</a>`,
-		`<a href="/substitutes/cuirass.nonguix.org/evaluations/54?status=failed" onclick="return setUnavailableStatusFilter(event, 'failed')" class="badge badge-danger">1 Failed</a>`,
-		`<a id="eval-available-badge" href="/substitutes/cuirass.nonguix.org/evaluations/54?status=succeeded" onclick="return setUnavailableStatusFilter(event, 'succeeded')" class="badge badge-ok">1 available</a>`,
-		`<a id="unavailable-total-badge" href="/substitutes/cuirass.nonguix.org/evaluations/54?status=unavailable" onclick="return setUnavailableStatusFilter(event, 'unavailable')" class="badge badge-danger">1 unavailable</a>`,
+		`<a href="/substitutes/cuirass.nonguix.org/evaluations/54?status=succeeded" onclick="return setEvalStatusFilter(event, 'succeeded')" class="badge badge-ok">1 Succeeded</a>`,
+		`<a href="/substitutes/cuirass.nonguix.org/evaluations/54?status=failed" onclick="return setEvalStatusFilter(event, 'failed')" class="badge badge-danger">1 Failed</a>`,
+		`<a id="eval-available-badge" href="/substitutes/cuirass.nonguix.org/evaluations/54?status=succeeded" onclick="return setEvalStatusFilter(event, 'succeeded')" class="badge badge-ok">1 available</a>`,
+		`<a id="eval-unavailable-badge" href="/substitutes/cuirass.nonguix.org/evaluations/54?status=unavailable" onclick="return setEvalStatusFilter(event, 'unavailable')" class="badge badge-danger">1 unavailable</a>`,
 		`Total: 2 packages (1 available, 1 unavailable)`,
-		`<span id="unavailable-eval-meta" class="mono" style="font-size:0.8rem;color:var(--muted);">nonguix #54 (ng54111122)</span>`,
+		`<span id="eval-packages-meta" class="mono" style="font-size:0.8rem;color:var(--muted);">nonguix #54 (ng54111122)</span>`,
 		`<a href="/substitutes/ci.guix.gnu.org/evaluations/699" class="mono"><strong>#699</strong></a>`,
 		`<a href="/packages/linux?additional_channels=nonguix">linux</a>`,
 		`<a href="/packages/nvidia-driver?additional_channels=nonguix">nvidia-driver</a>`,
@@ -943,8 +943,8 @@ func TestStuckBuildDashboardAndDetailPages(t *testing.T) {
 	}
 	evalBody := rec.Body.String()
 	for _, want := range []string{
-		`<a href="/substitutes/ci.guix.gnu.org/evaluations/800?status=succeeded" onclick="return setUnavailableStatusFilter(event, 'succeeded')" class="badge badge-ok">Ready</a>`,
-		`<a href="/substitutes/ci.guix.gnu.org/evaluations/800?status=stuck" onclick="return setUnavailableStatusFilter(event, 'stuck')" class="badge badge-warn">1 Stuck</a>`,
+		`<a href="/substitutes/ci.guix.gnu.org/evaluations/800?status=succeeded" onclick="return setEvalStatusFilter(event, 'succeeded')" class="badge badge-ok">Ready</a>`,
+		`<a href="/substitutes/ci.guix.gnu.org/evaluations/800?status=stuck" onclick="return setEvalStatusFilter(event, 'stuck')" class="badge badge-warn">1 Stuck</a>`,
 		`<option value="stuck">Stuck</option>`,
 		`<span class="badge badge-warn">Stuck</span>`,
 		`Build #26974197 &rarr;`,

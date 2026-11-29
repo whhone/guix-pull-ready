@@ -335,13 +335,13 @@ func collectEvaluationPackages(snap *store.Snapshot, channel string, evalID int6
 		})
 	}
 
-	sortUnavailablePackages(allItems)
-	sortUnavailablePackages(detailedItems)
+	sortPackageItems(allItems)
+	sortPackageItems(detailedItems)
 	sort.Strings(singleSucceeded)
 	return allItems, detailedItems, singleSucceeded
 }
 
-func sortUnavailablePackages(items []packageItem) {
+func sortPackageItems(items []packageItem) {
 	sort.Slice(items, func(i, j int) bool {
 		if items[i].Name != items[j].Name {
 			return items[i].Name < items[j].Name

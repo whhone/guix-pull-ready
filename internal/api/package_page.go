@@ -408,7 +408,7 @@ func renderHTMLPackagePage(st packagePageState) string {
 	fmt.Fprintf(&b, `<div style="margin-bottom:0.85rem;font-size:0.88rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
 		<a href="/%s">&larr; Back to Dashboard</a>
 		<form onsubmit="return jumpToPackage(this)" style="display:inline-flex;align-items:center;gap:0.4rem;">
-			<input type="search" name="pkg" class="unavailable-search mono" style="min-width:210px;padding:0.28rem 0.55rem;font-size:0.82rem;" placeholder="Inspect package (e.g. emacs)..." aria-label="Inspect another package">
+			<input type="search" name="pkg" class="pkg-search mono" style="min-width:210px;padding:0.28rem 0.55rem;font-size:0.82rem;" placeholder="Inspect package (e.g. emacs)..." aria-label="Inspect another package">
 			<button type="submit" class="btn" style="padding:0.28rem 0.65rem;font-size:0.8rem;">View</button>
 		</form>
 	</div>`, querySuffix)

@@ -118,30 +118,30 @@ function toggleMainNonguix(checked) {
 	syncNonguixURLParam(checked);
 }
 
-let unavailableData = null;
+let evalPackagesData = null;
 let evalCurrentPage = 1;
 let evalPageSize = 100;
 let evalTotalPages = 1;
 
-initUnavailablePackages();
+initEvalPackages();
 
-function initUnavailablePackages() {
-	const scriptEl = document.getElementById("unavailable-pkgs-data");
+function initEvalPackages() {
+	const scriptEl = document.getElementById("eval-pkgs-data");
 	if (!scriptEl) return;
 	try {
-		unavailableData = JSON.parse(scriptEl.textContent || "{}");
-		expandPayloadItems(unavailableData);
+		evalPackagesData = JSON.parse(scriptEl.textContent || "{}");
+		expandPayloadItems(evalPackagesData);
 	} catch (_) {
-		unavailableData = null;
+		evalPackagesData = null;
 		return;
 	}
 	const validStatuses = ["succeeded", "unavailable", "failed", "failed-build", "failed-dependency", "pending", "stuck", "not-built", "canceled-other"];
 	const urlStatus = new URLSearchParams(window.location.search).get("status");
-	const statusFilter = document.getElementById("unavailable-status-filter");
+	const statusFilter = document.getElementById("eval-status-filter");
 	if (urlStatus && statusFilter && validStatuses.indexOf(urlStatus) !== -1) {
 		statusFilter.value = urlStatus;
 	}
-	renderUnavailablePackages();
+	renderEvalPackages();
 }
 
 function expandPayloadItems(payload) {
@@ -182,7 +182,7 @@ function normalizeSpecToken(tok) {
 	return s;
 }
 
-function matchesUnavailableQuery(item, rawQuery) {
+function matchesPackageQuery(item, rawQuery) {
 	const q = (rawQuery || "").trim().toLowerCase();
 	if (!q) return true;
 	const tokens = q.split(/[\s,]+/).filter(Boolean);
@@ -231,7 +231,7 @@ function matchesUnavailableQuery(item, rawQuery) {
 	return false;
 }
 
-function matchesUnavailableStatus(status, filterVal) {
+function matchesPackageStatus(status, filterVal) {
 	if (!filterVal) return true;
 	if (filterVal === "succeeded") {
 		return status === "succeeded";
@@ -258,13 +258,13 @@ function matchesItemStatus(item, filterVal) {
 	if (!filterVal) return true;
 	if (item && Array.isArray(item.builds) && item.builds.length > 0) {
 		for (let i = 0; i < item.builds.length; i++) {
-			if (matchesUnavailableStatus(item.builds[i].status, filterVal)) {
+			if (matchesPackageStatus(item.builds[i].status, filterVal)) {
 				return true;
 			}
 		}
 		return false;
 	}
-	return matchesUnavailableStatus(item ? item.status : "", filterVal);
+	return matchesPackageStatus(item ? item.status : "", filterVal);
 }
 
 function formatStatusBadge(status) {
@@ -313,25 +313,25 @@ function buildCuirassInspectLink(payload, item) {
 	};
 }
 
-function setUnavailableStatusFilter(ev, status) {
+function setEvalStatusFilter(ev, status) {
 	if (ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || (typeof ev.button === "number" && ev.button !== 0))) {
 		return true;
 	}
-	const statusFilter = document.getElementById("unavailable-status-filter");
+	const statusFilter = document.getElementById("eval-status-filter");
 	if (!statusFilter) return true;
 	statusFilter.value = status || "";
-	filterUnavailablePackages();
-	const panel = document.getElementById("unavailable-panel");
+	filterEvalPackages();
+	const panel = document.getElementById("eval-packages-panel");
 	if (panel && panel.scrollIntoView) {
 		panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 	}
 	return false;
 }
 
-function filterUnavailablePackages() {
+function filterEvalPackages() {
 	evalCurrentPage = 1;
 	if (window.history && window.history.replaceState) {
-		const statusFilter = document.getElementById("unavailable-status-filter");
+		const statusFilter = document.getElementById("eval-status-filter");
 		const url = new URL(window.location.href);
 		if (statusFilter && statusFilter.value) {
 			url.searchParams.set("status", statusFilter.value);
@@ -340,17 +340,17 @@ function filterUnavailablePackages() {
 		}
 		window.history.replaceState(null, "", url.pathname + url.search + url.hash);
 	}
-	renderUnavailablePackages(true);
+	renderEvalPackages(true);
 }
 
 function goToEvalPage(rawPage) {
 	const parsed = parseInt(rawPage, 10);
 	if (isNaN(parsed)) {
-		renderUnavailablePackages(false);
+		renderEvalPackages(false);
 		return;
 	}
 	evalCurrentPage = Math.min(Math.max(1, parsed), evalTotalPages);
-	renderUnavailablePackages(true);
+	renderEvalPackages(true);
 }
 
 function stepEvalPage(delta) {
@@ -367,16 +367,16 @@ function changeEvalPageSize(rawSize) {
 		evalPageSize = parsed;
 	}
 	evalCurrentPage = 1;
-	renderUnavailablePackages(true);
+	renderEvalPackages(true);
 }
 
-function renderUnavailablePackages(resetScroll) {
-	const payload = unavailableData;
+function renderEvalPackages(resetScroll) {
+	const payload = evalPackagesData;
 	const availBadge = document.getElementById("eval-available-badge");
-	const totalBadge = document.getElementById("unavailable-total-badge");
-	const evalMeta = document.getElementById("unavailable-eval-meta");
-	const matchCountEl = document.getElementById("unavailable-match-count");
-	const tbody = document.getElementById("unavailable-tbody");
+	const totalBadge = document.getElementById("eval-unavailable-badge");
+	const evalMeta = document.getElementById("eval-packages-meta");
+	const matchCountEl = document.getElementById("eval-match-count");
+	const tbody = document.getElementById("eval-pkg-tbody");
 	const tableWrap = document.getElementById("eval-table-wrap");
 	const paginationWrap = document.getElementById("eval-pagination-wrap");
 	const pageRangeEl = document.getElementById("eval-page-range");
@@ -420,13 +420,13 @@ function renderUnavailablePackages(resetScroll) {
 		}
 	}
 
-	const searchInput = document.getElementById("unavailable-search");
-	const statusFilter = document.getElementById("unavailable-status-filter");
+	const searchInput = document.getElementById("eval-pkg-search");
+	const statusFilter = document.getElementById("eval-status-filter");
 	const rawQuery = searchInput ? searchInput.value : "";
 	const statusVal = statusFilter ? statusFilter.value : "";
 
 	const filtered = items.filter((item) => {
-		return matchesItemStatus(item, statusVal) && matchesUnavailableQuery(item, rawQuery);
+		return matchesItemStatus(item, statusVal) && matchesPackageQuery(item, rawQuery);
 	});
 
 	if (matchCountEl) {

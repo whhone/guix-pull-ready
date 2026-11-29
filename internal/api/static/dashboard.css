@@ -297,8 +297,8 @@ tr.row-latest-ready td:first-child {
 	visibility: hidden;
 }
 
-/* Unavailable Packages Panel */
-.unavailable-controls {
+/* Evaluation Packages Panel */
+.pkg-controls {
 	display: flex;
 	align-items: center;
 	gap: 0.65rem;
@@ -306,7 +306,7 @@ tr.row-latest-ready td:first-child {
 	margin-bottom: 0.85rem;
 }
 
-input.unavailable-search {
+input.pkg-search {
 	flex: 1;
 	min-width: 220px;
 	padding: 0.4rem 0.65rem;
@@ -317,13 +317,13 @@ input.unavailable-search {
 	color: var(--text);
 }
 
-input.unavailable-search:focus,
-select.unavailable-filter:focus {
+input.pkg-search:focus,
+select.pkg-filter:focus {
 	outline: 2px solid var(--accent);
 	outline-offset: 1px;
 }
 
-select.unavailable-filter {
+select.pkg-filter {
 	padding: 0.4rem 0.6rem;
 	font-size: 0.85rem;
 	border-radius: 5px;
