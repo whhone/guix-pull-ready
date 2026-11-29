@@ -37,7 +37,6 @@ type packageItem struct {
 }
 
 type packageModePayload struct {
-	Available        bool          `json:"available"`
 	Spec             string        `json:"spec,omitempty"`
 	Commit           string        `json:"commit,omitempty"`
 	EvaluationID     int64         `json:"evaluation_id,omitempty"`

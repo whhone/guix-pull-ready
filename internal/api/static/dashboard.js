@@ -115,8 +115,6 @@ function toggleMainNonguix(checked) {
 	document.querySelectorAll(".latest-nonguix-badge").forEach((el) => {
 		el.style.display = checked ? "" : "none";
 	});
-	evalCurrentPage = 1;
-	renderUnavailablePackages();
 	syncNonguixURLParam(checked);
 }
 
@@ -132,14 +130,7 @@ function initUnavailablePackages() {
 	if (!scriptEl) return;
 	try {
 		unavailableData = JSON.parse(scriptEl.textContent || "{}");
-		if (unavailableData) {
-			if (unavailableData.guix || unavailableData.nonguix) {
-				expandPayloadItems(unavailableData.guix);
-				expandPayloadItems(unavailableData.nonguix);
-			} else {
-				expandPayloadItems(unavailableData);
-			}
-		}
+		expandPayloadItems(unavailableData);
 	} catch (_) {
 		unavailableData = null;
 		return;
@@ -171,14 +162,6 @@ function expandPayloadItems(payload) {
 		return a.channel < b.channel ? -1 : (a.channel > b.channel ? 1 : 0);
 	});
 	payload.all_items = combined;
-}
-
-function getUnavailableActivePayload() {
-	if (!unavailableData) return null;
-	if (!unavailableData.guix && !unavailableData.nonguix) return unavailableData;
-	const ngToggle = document.getElementById("main-nonguix-toggle");
-	const useNonguix = ngToggle && ngToggle.checked;
-	return useNonguix ? unavailableData.nonguix : unavailableData.guix;
 }
 
 function escapeHTML(str) {
@@ -388,7 +371,7 @@ function changeEvalPageSize(rawSize) {
 }
 
 function renderUnavailablePackages(resetScroll) {
-	const payload = getUnavailableActivePayload();
+	const payload = unavailableData;
 	const availBadge = document.getElementById("eval-available-badge");
 	const totalBadge = document.getElementById("unavailable-total-badge");
 	const evalMeta = document.getElementById("unavailable-eval-meta");
@@ -415,10 +398,7 @@ function renderUnavailablePackages(resetScroll) {
 		availBadge.textContent = availCount + " available";
 	}
 	if (totalBadge) {
-		if (!payload.available) {
-			totalBadge.className = "badge badge-muted";
-			totalBadge.textContent = "No ready evaluation";
-		} else if (unavailCount === 0) {
+		if (unavailCount === 0) {
 			totalBadge.className = "badge badge-ok";
 			totalBadge.textContent = "0 unavailable";
 		} else {
@@ -428,9 +408,7 @@ function renderUnavailablePackages(resetScroll) {
 	}
 
 	if (evalMeta) {
-		if (!payload.available) {
-			evalMeta.textContent = "";
-		} else if (payload.evaluation_id > 0) {
+		if (payload.evaluation_id > 0) {
 			const prefix = payload.spec === "guix" ? "guix/guix #" : "guix #";
 			let metaText = prefix + payload.evaluation_id + " (" + (payload.commit || "").slice(0, 10) + ")";
 			if (payload.nonguix_eval_id > 0) {
@@ -440,13 +418,6 @@ function renderUnavailablePackages(resetScroll) {
 		} else if (payload.nonguix_eval_id > 0) {
 			evalMeta.textContent = "nonguix #" + payload.nonguix_eval_id + " (" + (payload.nonguix_commit || "").slice(0, 10) + ")";
 		}
-	}
-
-	if (!payload.available) {
-		if (matchCountEl) matchCountEl.textContent = "";
-		tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:1rem;">No evaluation available for the selected configuration.</td></tr>';
-		if (paginationWrap) paginationWrap.style.display = "none";
-		return;
 	}
 
 	const searchInput = document.getElementById("unavailable-search");
@@ -482,9 +453,6 @@ function renderUnavailablePackages(resetScroll) {
 	const startIdx = (evalCurrentPage - 1) * evalPageSize;
 	const endIdx = Math.min(startIdx + evalPageSize, filtered.length);
 
-	const ngToggle = document.getElementById("main-nonguix-toggle");
-	const useNonguix = Boolean(ngToggle && ngToggle.checked);
-
 	const visible = filtered.slice(startIdx, endIdx);
 	const rowsHTML = visible.map((item) => {
 		const ch = item.channel || "guix";
@@ -492,7 +460,7 @@ function renderUnavailablePackages(resetScroll) {
 		if (payload.system && payload.system !== "x86_64-linux") {
 			params.push("system=" + encodeURIComponent(payload.system));
 		}
-		if (useNonguix || ch === "nonguix") {
+		if (ch === "nonguix") {
 			params.push("additional_channels=nonguix");
 		}
 		const querySuffix = params.length > 0 ? "?" + params.join("&") : "";

@@ -648,7 +648,6 @@ func renderEvaluationPackagesPanel(st evaluationPageState) string {
 		detailed = []packageItem{}
 	}
 	payload := packageModePayload{
-		Available:        true,
 		ServerURL:        st.ServerURL,
 		NonguixURL:       st.NonguixServerURL,
 		System:           st.ActiveSystem,

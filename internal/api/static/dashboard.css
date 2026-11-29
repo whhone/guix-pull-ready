@@ -298,50 +298,6 @@ tr.row-latest-ready td:first-child {
 }
 
 /* Unavailable Packages Panel */
-details.unavailable-panel > summary {
-	cursor: pointer;
-	list-style: none;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-	flex-wrap: wrap;
-	user-select: none;
-}
-
-details.unavailable-panel > summary::-webkit-details-marker {
-	display: none;
-}
-
-.unavailable-summary-left {
-	display: flex;
-	align-items: center;
-	gap: 0.6rem;
-	flex-wrap: wrap;
-}
-
-.unavailable-summary-left h2 {
-	margin: 0;
-	font-size: 1.05rem;
-}
-
-.unavailable-chevron {
-	display: inline-block;
-	font-size: 0.8rem;
-	color: var(--muted);
-	transition: transform 0.15s ease;
-}
-
-details.unavailable-panel[open] .unavailable-chevron {
-	transform: rotate(90deg);
-}
-
-.unavailable-body {
-	margin-top: 1rem;
-	padding-top: 0.85rem;
-	border-top: 1px solid var(--border);
-}
-
 .unavailable-controls {
 	display: flex;
 	align-items: center;
