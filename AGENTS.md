@@ -12,7 +12,7 @@
 .
 ├── cmd/guix-pull-ready/main.go    # Go service entrypoint and CLI flags
 ├── internal/
-│   ├── api/                       # HTTP handlers (/, /channels.scm, /favicon.ico) and HTML dashboard
+│   ├── api/                       # HTTP handlers (/, /channels.scm, /packages/, /substitutes/, /favicon.ico, /robots.txt) and HTML views
 │   ├── cuirass/                   # Cuirass REST client, JobStatus, nixname parsing, Guix VersionGreater
 │   ├── poller/                    # Incremental background poller, /build/<id> reconciler, lazy version resolver
 │   ├── resolver/                  # Whole-evaluation, package-list, and multi-channel resolution engine
@@ -54,7 +54,7 @@
 
 ## HTTP API & Query Parameters
 
-Routes: `GET /` (HTML dashboard), `GET /channels.scm` (`text/x-scheme` channel snippet), `GET /favicon.ico`.
+Routes: `GET /` (HTML dashboard), `GET /channels.scm` (`text/x-scheme` channel snippet), `GET /packages/<name>` (HTML package history), `GET /substitutes/<server>/evaluations/<id>` (HTML evaluation details), `GET /favicon.ico`, `GET /robots.txt`.
 
 | Parameter | Default | Description |
 | :--- | :--- | :--- |
