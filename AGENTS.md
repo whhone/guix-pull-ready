@@ -86,3 +86,4 @@ curl -fsSL "http://localhost:8080/channels.scm?pkgs=emacs,git"
 ### Rules
 - **Go Builds**: Always use `CGO_ENABLED=0 go build -trimpath` when compiling Go binaries intended for portable execution or container images, ensuring the static pure-Go resolver (`netgo`) is linked instead of glibc `getaddrinfo`.
 - **Ephemeral Testing**: When developing or testing the service locally, prefer in-memory storage (`--db-path=:memory:`) instead of repeatedly wiping database files on disk.
+- **Verification Before Finishing Changes**: At the end of any Go code change, run `gofmt -l .`, `go vet ./...`, `go test -count=1 ./...`, and `CGO_ENABLED=0 go build -trimpath ./...` and ensure all checks pass cleanly.
